@@ -33,6 +33,11 @@ from .const import (
 
 _LOGGER = logging.getLogger(__name__)
 
+# Recent Home Assistant versions moved climate temperatures to native_* members and
+# deprecated the old names (removed in 2027.11). Older cores only know the old
+# names, so fall back to those there.
+_HAS_NATIVE_TEMPS = hasattr(ClimateEntity, "native_current_temperature")
+
 # Inverse of POWER_MODE_MAP — translates HA preset name → register value.
 _PRESET_TO_POWER_MODE = {name: code for code, name in POWER_MODE_MAP.items()}
 
@@ -54,7 +59,7 @@ async def async_setup_entry(hass, entry, async_add_entities):
 class AlsavoProClimate(AlsavoProEntity, CoordinatorEntity, ClimateEntity):
     """ Climate platform for Alsavo Pro pool heater """
 
-    _attr_temperature_unit = UnitOfTemperature.CELSIUS
+    _attr_native_temperature_unit = UnitOfTemperature.CELSIUS
     _attr_target_temperature_step = 1.0
     _attr_supported_features = (
         ClimateEntityFeature.TARGET_TEMPERATURE
@@ -158,12 +163,17 @@ class AlsavoProClimate(AlsavoProEntity, CoordinatorEntity, ClimateEntity):
         return TEMP_HOT_FREQ_MAX if self._data_handler.is_freq_type else TEMP_HOT_FIX_MAX
 
     @property
-    def current_temperature(self):
+    def native_current_temperature(self):
         return self._data_handler.water_in_temperature
 
     @property
-    def target_temperature(self):
+    def native_target_temperature(self):
         return self._data_handler.target_temperature
+
+    if not _HAS_NATIVE_TEMPS:
+        _attr_temperature_unit = UnitOfTemperature.CELSIUS
+        current_temperature = native_current_temperature
+        target_temperature = native_target_temperature
 
     async def async_set_temperature(self, **kwargs):
         temperature = kwargs.get(ATTR_TEMPERATURE)
