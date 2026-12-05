@@ -17,5 +17,16 @@
         }
       }
     }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "AlsavoPro options",
+        "description": "Enter a new password for the heat pump. Leave empty to keep the current password.",
+        "data": {
+          "password": "[%key:common::config_flow::data::password%]"
+        }
+      }
+    }
   }
 }

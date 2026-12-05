@@ -5,6 +5,8 @@ import secrets
 import struct
 from datetime import datetime, timezone
 
+from homeassistant.util import dt as dt_util
+
 from .const import (
     MODE_TO_CONFIG,
     ALARM_REGISTER_48,
@@ -377,7 +379,17 @@ class Timestamp:
         self.hour = current_time.hour
         self.min = current_time.minute
         self.sec = current_time.second
-        self.tz = 2  # Placeholder
+        self.tz = self._utc_offset_hours()
+
+    @staticmethod
+    def _utc_offset_hours():
+        """UTC offset of Home Assistant's configured time zone, in whole hours.
+
+        Sent as one byte; a negative offset is encoded as two's complement.
+        """
+        offset = dt_util.now().utcoffset()
+        hours = round(offset.total_seconds() / 3600) if offset else 0
+        return hours & 0xFF
 
     def pack(self):
         # Struct format: uint16, char, char, char, char, char, char

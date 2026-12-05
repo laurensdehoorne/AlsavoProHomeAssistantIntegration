@@ -1,0 +1,32 @@
+{
+    "config": {
+        "abort": {
+            "already_configured": "Deze warmtepomp is al geconfigureerd"
+        },
+        "error": {
+            "connection_error": "Kan geen verbinding maken"
+        },
+        "step": {
+            "user": {
+                "data": {
+                    "name": "Apparaatnaam",
+                    "serial_no": "Serienummer warmtepomp",
+                    "ip_address": "IP-adres",
+                    "port": "Poortnummer",
+                    "password": "Wachtwoord"
+                }
+            }
+        }
+    },
+    "options": {
+        "step": {
+            "init": {
+                "title": "AlsavoPro-opties",
+                "description": "Geef een nieuw wachtwoord voor de warmtepomp. Laat leeg om het huidige wachtwoord te behouden.",
+                "data": {
+                    "password": "Wachtwoord"
+                }
+            }
+        }
+    }
+}

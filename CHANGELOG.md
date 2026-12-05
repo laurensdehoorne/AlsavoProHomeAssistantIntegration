@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.2.5] - 2026-12-05
+
+### Fixed
+- **Time zone sent to the pump** — the timestamp in the auth handshake carried a hard-coded time zone of `2`. It now carries the UTC offset (in whole hours) of the time zone configured in Home Assistant, so it follows daylight saving time.
+
+### Added
+- **Dutch translation** (`translations/nl.json`).
+- **Options flow texts** — the "change password" options screen had no title, description or field label; these are now in `strings.json` and the English and Dutch translations.
+
 ## [1.2.4] - 2026-12-05
 
 ### Fixed
