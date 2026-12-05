@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.2.4] - 2026-12-05
+
+### Fixed
+- **Climate deprecation warnings** — Home Assistant warned that the climate entity uses the deprecated `temperature_unit`, `current_temperature` and `target_temperature` (removed in 2027.11). The entity now provides `native_temperature_unit`, `native_current_temperature` and `native_target_temperature`, and falls back to the old names on older Home Assistant versions.
+
+### Changed
+- **HACS compliance** — fixed `hacs.json` (invalid keys and minimum version, now 2024.1.0), added `iot_class`, `issue_tracker` and `codeowners` to the manifest, added an MIT license and a GitHub Actions workflow running HACS and hassfest validation.
+
 ## [1.2.3] - 2026-10-17
 
 ### Fixed
