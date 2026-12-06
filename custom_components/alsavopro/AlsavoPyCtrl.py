@@ -131,10 +131,6 @@ class AlsavoPro:
         if config_key is not None:
             await self.set_config(config_key, int(value * 10))
 
-    def dump_registers(self) -> dict:
-        """Raw status and config registers of the last query (read-only)."""
-        return self._data.dump_registers()
-
     def get_status_value(self, idx: int):
         return self._data.get_status_value(idx)
 
@@ -524,17 +520,6 @@ class QueryResponse:
         if self.__config is None:
             return 0
         return self.__config.get_value(idx)
-
-    def dump_registers(self) -> dict:
-        """Raw status and config registers, for diagnostics (read-only)."""
-        def _dump(payload):
-            if payload is None:
-                return None
-            return {
-                "start_idx": payload.startIdx,
-                "values": {str(payload.startIdx + i): v for i, v in enumerate(payload.data)},
-            }
-        return {"status": _dump(self.__status), "config": _dump(self.__config)}
 
     def set_config_value(self, idx: int, value: int):
         if self.__config is not None:
