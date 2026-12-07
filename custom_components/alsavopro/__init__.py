@@ -25,7 +25,7 @@ from .const import (
 
 _LOGGER = logging.getLogger(__name__)
 
-PLATFORMS = ["sensor", "binary_sensor", "climate", "number", "switch", "time"]
+PLATFORMS = ["sensor", "binary_sensor", "button", "climate", "number", "switch", "time"]
 
 # A single update() call performs the full UDP handshake + query. Allow generous
 # headroom so a momentarily-slow device doesn't get cancelled mid-handshake.

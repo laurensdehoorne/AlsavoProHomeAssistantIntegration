@@ -1,5 +1,10 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+- **Manual defrost is now a button** instead of a switch. The pump clears the flag itself right after the cycle starts, so a switch always read "off". The old `Manual defrost` switch from 1.2.6 is removed; delete the leftover (unavailable) switch entity in the entity registry. The safety clear after *Defrost out time* + 2 minutes is kept.
+
 ## [1.2.6] - 2026-12-07
 
 ### Added
