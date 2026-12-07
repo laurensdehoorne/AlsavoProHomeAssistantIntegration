@@ -1,5 +1,10 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+- **Manual defrost switch** — config register 5 (`config_sys2`) bit 0, the "mandatory defrosting" (P0) function of the wired controller. Only this one bit is written (read-modify-write); the other bits of the register are never touched.
+
 ## [1.2.5] - 2026-12-05
 
 ### Fixed

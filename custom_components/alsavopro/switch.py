@@ -42,6 +42,13 @@ SWITCH_SPECS: tuple[AlsavoSwitchSpec, ...] = (
         getter=lambda dh: dh.is_pump_run_mode_enabled,
         setter=lambda dh, v: dh.set_pump_run_mode_enabled(v),
     ),
+    AlsavoSwitchSpec(
+        key="manual_defrost",
+        name="Manual defrost",
+        icon="mdi:snowflake-melt",
+        getter=lambda dh: dh.is_manual_defrost,
+        setter=lambda dh, v: dh.set_manual_defrost(v),
+    ),
 )
 
 

@@ -144,6 +144,7 @@ Beyond the climate entity, the integration also exposes installer-level settings
 | Timer on enabled | config_sys1 bit 2 | Enables the scheduled daily power-on at *Timer on time* |
 | Timer off enabled | config_sys1 bit 7 | Enables the scheduled daily power-off at *Timer off time* |
 | Pump continuous run | config_sys1 bit 3 | Water circulation pump runs continuously (vs. cycling with the compressor) |
+| Manual defrost | config_sys2 (register 5) bit 0 | Starts a forced defrost cycle (the "P0 mandatory defrosting" function of the wired controller). Behaviour taken from the controller manual and the AlsavoCtrl project, not yet confirmed on every model: use it while the pump is heating. |
 
 ### Times
 

@@ -36,6 +36,8 @@ class AlsavoPro:
         self._online = False
         # Serialize read-modify-write on config register 4 (mode/power/timer bits).
         self._config4_lock = asyncio.Lock()
+        # Same for config register 5 (config_sys2: manual defrost bit).
+        self._config5_lock = asyncio.Lock()
         # Serialize all traffic on the shared session: a write disconnects and
         # re-handshakes, which would otherwise break a poll running alongside it.
         self._io_lock = asyncio.Lock()
@@ -264,6 +266,27 @@ class AlsavoPro:
 
     async def set_pump_run_mode_enabled(self, enabled: bool):
         await self._toggle_config4_bit(0x08, enabled)
+
+    # --- manual defrost (config register 5, bit 0) ----------------------------
+    # config_sys2 bit 0 is "Manual Defrost" (the P0 "Mandatory defrosting"
+    # parameter on the wired controller). Only this single bit is ever touched:
+    # bit 1 of the same register is documented as factory reset / valve mode.
+    # The pump clears the flag itself when the defrost cycle is over.
+
+    @property
+    def is_manual_defrost(self) -> bool:
+        value = self._data.get_config_value(5)
+        if value is None or value == 0xAA55:  # 0xAA55 = unused register slot
+            return False
+        return bool(value & 0x01)
+
+    async def set_manual_defrost(self, enabled: bool):
+        async with self._config5_lock:
+            current = self._data.get_config_value(5)
+            if current is None or current == 0xAA55:
+                raise ValueError("Config register 5 is not available on this pump")
+            new = (current | 0x01) if enabled else (current & 0xFFFE)
+            await self.set_config(5, new)
 
     # --- timer on/off time (idx 33/34) ----------------------------------------
     # Encoded as (hour << 8) | minute. The current_time status register (idx 32)
