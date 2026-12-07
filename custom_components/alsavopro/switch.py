@@ -2,7 +2,10 @@
 from dataclasses import dataclass
 from typing import Awaitable, Callable
 
+from datetime import timedelta
+
 from homeassistant.components.switch import SwitchEntity
+from homeassistant.helpers.event import async_call_later
 from homeassistant.helpers.entity import EntityCategory
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
@@ -82,7 +85,39 @@ class AlsavoProSwitch(AlsavoProEntity, CoordinatorEntity, SwitchEntity):
     async def async_turn_on(self, **_kwargs) -> None:
         await self._spec.setter(self._data_handler, True)
         self._coordinator.schedule_followup_refresh()
+        if self._spec.key == "manual_defrost":
+            self._schedule_auto_off()
 
     async def async_turn_off(self, **_kwargs) -> None:
+        self._cancel_auto_off()
         await self._spec.setter(self._data_handler, False)
         self._coordinator.schedule_followup_refresh()
+
+    # --- manual defrost safety: never leave the flag set ----------------------
+    # A defrost cycle ends at the latest after "Defrost out time" minutes. If
+    # the pump has not cleared the flag by then (plus a margin for the 60 s
+    # poll), clear it ourselves so it cannot trigger another cycle later.
+    AUTO_OFF_MARGIN_MIN = 2
+
+    def _schedule_auto_off(self) -> None:
+        self._cancel_auto_off()
+        minutes = (self._data_handler.defrost_out_time or 12) + self.AUTO_OFF_MARGIN_MIN
+
+        async def _auto_off(_now):
+            self._auto_off_cancel = None
+            if self._data_handler.is_manual_defrost:
+                await self._spec.setter(self._data_handler, False)
+                self._coordinator.schedule_followup_refresh()
+
+        self._auto_off_cancel = async_call_later(
+            self.hass, timedelta(minutes=minutes), _auto_off
+        )
+
+    def _cancel_auto_off(self) -> None:
+        cancel = getattr(self, "_auto_off_cancel", None)
+        if cancel is not None:
+            cancel()
+            self._auto_off_cancel = None
+
+    async def async_will_remove_from_hass(self) -> None:
+        self._cancel_auto_off()
